@@ -132,9 +132,10 @@ runs:
         Write-Output "All tools installed successfully"
       working-directory: a
 
-    - name: Changelog
-      uses: glennawatson/ChangeLog@0464dd89b26f61fecf24b41d675f8ffdb11c4c3f # v1
+    - name: Generate Changelog
       id: changelog
+      run: |
+        git-release-notes --release-version ${{ github.ref_name }} --github-output --output-name COMMITLOG --output-file ${{ github.workspace }}/artifacts/releasenotes/releasenotes.md
       with:
         path: a
     
