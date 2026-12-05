@@ -134,10 +134,10 @@ runs:
 
     - name: Generate Changelog
       id: changelog
+      shell: pwsh
       run: |
         git-release-notes --release-version ${{ github.ref_name }} --github-output --output-name COMMITLOG --output-file ${{ github.workspace }}/artifacts/releasenotes/releasenotes.md
-      with:
-        path: a
+      working-directory: a
     
     - name: Prepare Artifact Directory
       shell: pwsh
