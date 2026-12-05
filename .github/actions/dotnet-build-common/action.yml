@@ -138,7 +138,9 @@ runs:
       run: |
         git-release-notes --release-version ${{ github.ref_name }} --github-output --output-name COMMITLOG --output-file ${{ github.workspace }}/artifacts/releasenotes/releasenotes.md
       working-directory: a
-    
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+              
     - name: Prepare Artifact Directory
       shell: pwsh
       run: |
