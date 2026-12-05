@@ -78,6 +78,13 @@
         "docfx"
       ],
       "rollForward": false
+    },
+    "gitreleasenotegenerator": {
+      "version": "5.1.0",
+      "commands": [
+        "git-release-notes"
+      ],
+      "rollForward": false
     }
   }
 }
