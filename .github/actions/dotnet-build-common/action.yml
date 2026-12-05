@@ -149,6 +149,7 @@ runs:
         New-Item -ItemType Directory -Force -Path artifacts/sbom | Out-Null
         New-Item -ItemType Directory -Force -Path artifacts/binlog | Out-Null
         New-Item -ItemType Directory -Force -Path artifacts/docfx | Out-Null
+        New-Item -ItemType Directory -Force -Path artifacts/releasenotes | Out-Null
     
     - name: Restore .NET workloads
       if: inputs.workloadRestore == 'true'
