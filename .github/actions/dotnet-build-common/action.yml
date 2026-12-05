@@ -132,15 +132,6 @@ runs:
         Write-Output "All tools installed successfully"
       working-directory: a
 
-    - name: Generate Changelog
-      id: changelog
-      shell: pwsh
-      run: |
-        git-release-notes --release-version ${{ github.ref_name }} --github-output --output-name COMMITLOG --output-file ${{ github.workspace }}/artifacts/releasenotes/releasenotes.md
-      working-directory: a
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-
     - name: Prepare Artifact Directory
       shell: pwsh
       run: |
@@ -151,6 +142,15 @@ runs:
         New-Item -ItemType Directory -Force -Path artifacts/docfx | Out-Null
         New-Item -ItemType Directory -Force -Path artifacts/releasenotes | Out-Null
     
+    - name: Generate Changelog
+      id: changelog
+      shell: pwsh
+      run: |
+        git-release-notes --release-version ${{ github.ref_name }} --github-output --output-name COMMITLOG --output-file ${{ github.workspace }}/artifacts/releasenotes/releasenotes.md
+      working-directory: a
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+
     - name: Restore .NET workloads
       if: inputs.workloadRestore == 'true'
       uses: ./github-action-workflows/.github/actions/dotnet-restore-workloads
