@@ -68,9 +68,6 @@ on:
       nbgv:
         description: 'NBGV SemVer2 version'
         value: ${{ jobs.build-linux.outputs.nbgv || jobs.build-windows.outputs.nbgv }}
-      change_commit_log:
-        description: 'Change commit log'
-        value: ${{ jobs.build-linux.outputs.change_commit_log || jobs.build-windows.outputs.change_commit_log }}
 
 jobs:
   validate-inputs:

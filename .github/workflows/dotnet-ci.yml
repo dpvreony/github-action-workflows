@@ -80,9 +80,6 @@ on:
       nbgv:
         description: 'NBGV SemVer2 version from the primary build'
         value: ${{ jobs.build.outputs.nbgv }}
-      change_commit_log:
-        description: 'Change commit log from the primary build'
-        value: ${{ jobs.build.outputs.change_commit_log }}
       run_release:
         description: 'Whether the existing release decision is satisfied'
         value: ${{ jobs.debug-release-values.outputs.run_release }}
@@ -355,7 +352,6 @@ jobs:
     with:
       build_result: ${{ needs.build.result }}
       nbgv: ${{ needs.build.outputs.nbgv }}
-      change_commit_log: ${{ needs.build.outputs.change_commit_log }}
       release_required: ${{ needs.check-release-required.outputs.release_required }}
       has_nuget: ${{ needs.check-publish-targets.outputs.has_nuget }}
       has_actions: ${{ needs.check-publish-targets.outputs.has_actions }}
@@ -376,7 +372,6 @@ jobs:
     uses: ./.github/workflows/_wfc_dotnet-ci-release.yml
     with:
       nbgv: ${{ needs.build.outputs.nbgv }}
-      change_commit_log: ${{ needs.build.outputs.change_commit_log }}
       has_nuget: ${{ needs.check-publish-targets.outputs.has_nuget }}
       has_nuget_user: ${{ needs.check-nuget-user-populated.outputs.has_nuget_user }}
       has_api_key: ${{ needs.check-nuget-api-key-populated.outputs.has_api_key }}

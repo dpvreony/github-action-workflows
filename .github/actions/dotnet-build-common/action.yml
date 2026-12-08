@@ -61,9 +61,6 @@ outputs:
   nbgvVersion:
     description: 'NBGV SemVer2 version'
     value: ${{ steps.nbgv.outputs.SemVer2 }}
-  changeCommitLog:
-    description: 'Changelog commit log'
-    value: ${{ steps.changelog.outputs.commitLog }}
 runs:
   using: 'composite'
   steps:
@@ -143,13 +140,20 @@ runs:
         New-Item -ItemType Directory -Force -Path artifacts/releasenotes | Out-Null
     
     - name: Generate Changelog
-      id: changelog
       shell: pwsh
       run: |
-        git-release-notes --release-version ${{ github.ref_name }} --github-output --output-name COMMITLOG --output-file ${{ github.workspace }}/artifacts/releasenotes/releasenotes.md
+        git-release-notes --release-version ${{ github.ref_name }} --output-file "$env:GITHUB_WORKSPACE/artifacts/releasenotes/releasenotes.md"
       working-directory: a
       env:
         GITHUB_TOKEN: ${{ github.token }}
+
+    - name: Store release notes
+      if: inputs.isPrimaryBuildOs == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: releasenotes
+        path: artifacts/releasenotes/releasenotes.md
+        if-no-files-found: error
 
     - name: Restore .NET workloads
       if: inputs.workloadRestore == 'true'
@@ -182,15 +186,12 @@ runs:
     - name: Report Changelog Summary
       shell: pwsh
       run: |
-        $changecommitlog = $env:STEPS_CHANGELOG_OUTPUTS_COMMITLOG
-        $changecommitlog = $changecommitlog.Replace('"', '''')
-        $lines = $changecommitlog -split "`n"
+        $lines = Get-Content -LiteralPath "$env:GITHUB_WORKSPACE/artifacts/releasenotes/releasenotes.md" -Encoding utf8
         foreach ($line in $lines) {
+          $line = $line.Replace('"', '''')
           Write-Output "::notice::$line"
-          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $line
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $line -Encoding utf8
         }
-      env:
-        STEPS_CHANGELOG_OUTPUTS_COMMITLOG: ${{ steps.changelog.outputs.commitLog }}
     
     - name: Run Sonar Scanner begin
       if: inputs.isPrimaryBuildOs == 'true' && inputs.sonarToken != '' && inputs.sonarProjectKey != '' && inputs.sonarOrganisationKey != ''
@@ -208,7 +209,6 @@ runs:
       shell: pwsh
       working-directory: a/src
       run: |
-        $env:CHANGE_COMMIT_LOG = $env:STEPS_CHANGELOG_OUTPUTS_COMMITLOG
         $useSlnx = $false
         if (-not [bool]::TryParse("$env:INPUTS_USESLNX", [ref]$useSlnx)) {
           $useSlnx = $false
@@ -216,7 +216,6 @@ runs:
         $solutionExt = if ($useSlnx) { 'slnx' } else { 'sln' }
         dotnet build "$env:INPUTS_SOLUTIONNAME.$solutionExt" --configuration Release --no-restore /bl:${{ github.workspace }}/artifacts/binlog/build.binlog /p:ContinuousIntegrationBuild=true "/p:SyncfusionLicense={inputs.syncFusionLicense}"
       env:
-        STEPS_CHANGELOG_OUTPUTS_COMMITLOG: ${{ steps.changelog.outputs.commitLog }}
         INPUTS_USESLNX: ${{ inputs.useSlnx }}
         INPUTS_SOLUTIONNAME: ${{ inputs.solutionName }}
     
@@ -342,7 +341,6 @@ runs:
       shell: pwsh
       working-directory: a/src
       run: |
-        $env:CHANGE_COMMIT_LOG = $env:STEPS_CHANGELOG_OUTPUTS_COMMITLOG
         $useSlnx = $false
         if (-not [bool]::TryParse("$env:INPUTS_USESLNX", [ref]$useSlnx)) {
           $useSlnx = $false
@@ -350,7 +348,6 @@ runs:
         $solutionExt = if ($useSlnx) { 'slnx' } else { 'sln' }
         dotnet pack "$env:INPUTS_SOLUTIONNAME.$solutionExt" --configuration Release --no-build /bl:${{ github.workspace }}/artifacts/binlog/pack.binlog --nologo /p:PackageOutputPath=${{ github.workspace }}/artifacts/nuget /p:ContinuousIntegrationBuild=true
       env:
-        STEPS_CHANGELOG_OUTPUTS_COMMITLOG: ${{ steps.changelog.outputs.commitLog }}
         INPUTS_USESLNX: ${{ inputs.useSlnx }}
         INPUTS_SOLUTIONNAME: ${{ inputs.solutionName }}
     

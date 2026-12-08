@@ -11,10 +11,6 @@ on:
         required: true
         type: string
         description: 'The version string from Nerdbank.GitVersioning'
-      change_commit_log:
-        required: true
-        type: string
-        description: 'The commit log from the build job'
       release_required:
         required: true
         type: string
@@ -44,6 +40,13 @@ jobs:
     outputs:
       run_release: ${{ steps.evaluate-release-condition.outputs.run_release }}
     steps:
+      - name: Download release notes
+        if: inputs.build_result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: releasenotes
+          path: ${{ github.workspace }}/artifacts/releasenotes
+
       - name: Display Release Decision Variables
         env:
           EXPECTED_REF: refs/heads/main
@@ -51,7 +54,6 @@ jobs:
           CURRENT_SHA: ${{ github.sha }}
           BRANCH_MATCHES_MAIN: ${{ 'refs/heads/main' == github.ref }}
           RELEASE_REQUIRED: ${{ inputs.release_required }}
-          CHANGE_COMMIT_LOG: ${{ inputs.change_commit_log }}
           BUILD_RESULT: ${{ inputs.build_result }}
           NBGV_VERSION: ${{ inputs.nbgv }}
           HAS_NUGET: ${{ inputs.has_nuget }}
@@ -73,7 +75,12 @@ jobs:
           Write-Host "## Build Outputs"
           Write-Host "build job result: $env:BUILD_RESULT"
           Write-Host "nbgv version: $env:NBGV_VERSION"
-          Write-Host "change_commit_log length: $($env:CHANGE_COMMIT_LOG.Length) characters"
+          if ($env:BUILD_RESULT -eq 'success') {
+            $releaseNotes = Get-Content -LiteralPath "$env:GITHUB_WORKSPACE/artifacts/releasenotes/releasenotes.md" -Raw -Encoding utf8
+            Write-Host "Release notes length: $($releaseNotes.Length) characters"
+          } else {
+            Write-Host "Release notes unavailable because the build did not succeed"
+          }
           Write-Host ""
           Write-Host "## Publish Targets"
           Write-Host "has_nuget: $env:HAS_NUGET"
