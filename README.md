@@ -73,7 +73,6 @@ jobs:
     uses: dpvreony/github-action-workflows/.github/workflows/_wfc_dotnet-ci-release.yml@main
     with:
       nbgv: ${{ needs.build.outputs.nbgv }}
-      change_commit_log: ${{ needs.build.outputs.change_commit_log }}
       has_nuget: ${{ needs.build.outputs.has_nuget }}
       has_nuget_user: ${{ needs.build.outputs.has_nuget_user }}
       has_api_key: ${{ needs.build.outputs.has_api_key }}
@@ -84,6 +83,8 @@ jobs:
 ```
 
 Use matching pinned refs for both workflow calls. The release workflow uses the `publish-nuget-packages` composite action; callers can instead use that action directly after downloading the `nuget` artifact into `nuget`. Pass `nuget-user` and/or `nuget-api-key`, and grant `id-token: write` for Trusted Publishers. When both credentials are supplied, the action attempts both methods, matching the existing release workflow.
+
+The primary build uploads release notes as the `releasenotes` artifact. The release workflow downloads `releasenotes.md` from that artifact for the release body. The previous `change_commit_log` workflow output and release input are no longer available; callers needing the notes should download the artifact instead.
 
 The release decision compares source changes with the latest **GitHub release**. If publishing directly without creating a GitHub release, the caller must manage release/version decisions itself to avoid repeatedly publishing the same package version. Use a protected `release` environment for any separate publishing job.
 

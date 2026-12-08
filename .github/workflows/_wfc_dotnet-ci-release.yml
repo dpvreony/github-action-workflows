@@ -7,10 +7,6 @@ on:
         required: true
         type: string
         description: 'The version string from Nerdbank.GitVersioning'
-      change_commit_log:
-        required: true
-        type: string
-        description: 'The commit log to use as the release body'
       has_nuget:
         required: true
         type: string
@@ -124,6 +120,19 @@ jobs:
         
         echo "Finished canceling old pending releases"
     
+    - name: Download release notes
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      with:
+        name: releasenotes
+        path: ${{ github.workspace }}/artifacts/releasenotes
+
+    - name: Verify release notes
+      shell: pwsh
+      run: |
+        if (-not (Test-Path -LiteralPath "$env:GITHUB_WORKSPACE/artifacts/releasenotes/releasenotes.md" -PathType Leaf)) {
+          throw "Release notes file is missing"
+        }
+
     - name: Download NuGet Packages
       if: inputs.has_nuget == 'true'
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -160,8 +169,7 @@ jobs:
       with:
           tag_name: ${{ inputs.nbgv }}
           release_name: ${{ inputs.nbgv }}
-          body: |
-            ${{ inputs.change_commit_log }}
+          body_path: ${{ github.workspace }}/artifacts/releasenotes/releasenotes.md
           draft: true
     
     - name: Upload DocFX Metadata to Release
