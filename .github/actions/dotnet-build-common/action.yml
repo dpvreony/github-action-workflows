@@ -370,7 +370,7 @@ runs:
     
     - name: VirusTotal Monitor Scan
       if: inputs.isPrimaryBuildOs == 'true' && inputs.produceNugetPackages == 'true' && inputs.virusTotalApiKey != ''
-      uses: crazy-max/ghaction-virustotal@936d8c5c00afe97d3d9a1af26d017cfdf26800a2 # v5
+      uses: crazy-max/ghaction-virustotal@f1336121fcf007c1be06694d681d6ed959ed2ac4 # v5
       with:
         vt_api_key: ${{ inputs.virusTotalApiKey }}
         vt_monitor: true
