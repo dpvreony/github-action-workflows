@@ -142,7 +142,7 @@ runs:
     - name: Generate Changelog
       shell: pwsh
       run: |
-        git-release-notes --release-version ${{ github.ref_name }} --output-file "$env:GITHUB_WORKSPACE/artifacts/releasenotes/releasenotes.md"
+        git-release-notes --release-version "$env:GITHUB_REF_NAME" --output-file "$env:GITHUB_WORKSPACE/artifacts/releasenotes/releasenotes.md"
       working-directory: a
       env:
         GITHUB_TOKEN: ${{ github.token }}
