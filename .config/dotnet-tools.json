@@ -59,7 +59,7 @@
       "rollForward": false
     },
     "gripe-msbuildlogstats": {
-      "version": "2.2.1",
+      "version": "2.2.14",
       "commands": [
         "gripe-msbuildlogstats"
       ],
